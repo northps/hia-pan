@@ -1,0 +1,258 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#000000" />
+  <title>Seven Nights to Hell</title>
+  <script type="module" crossorigin src="./assets/index-3lHtuB7Z.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-d7MNqTYf.css">
+</head>
+<body>
+  <canvas id="game" touch-action="none"></canvas>
+
+  <!-- Opening: how the shop came to be hiring, and the pay. The shopfront is drawn with CSS. -->
+  <div id="intro" hidden>
+    <div id="intro-scene">
+      <div class="i-sky"></div>
+      <div class="i-front">
+        <div class="i-sign"><span>ก๋วยเตี๋ยวเนื้อตุ๋น</span> <b>เฮียป่าน</b></div>
+        <div class="i-shutter"></div>
+        <div class="i-door"></div>
+      </div>
+      <div class="i-lamp"></div>
+      <div class="i-street"></div>
+      <div class="i-grain"></div>
+      <div class="i-vignette"></div>
+    </div>
+    <div id="intro-title">
+      <h1>Seven Nights to Hell</h1>
+      <p>เจ็ดคืน ณ ร้านเฮียป่าน</p>
+      <button id="intro-begin" type="button">แตะเพื่อเริ่ม</button>
+      <small>มีเสียง · ใส่หูฟังจะดีที่สุด</small>
+    </div>
+    <div id="intro-clock" hidden></div>
+    <p id="intro-line"></p>
+    <div id="intro-ad" hidden>
+      <i class="tape t1"></i><i class="tape t2"></i>
+      <div class="ad-stamp">ด่วน!</div>
+      <div class="ad-head">รับสมัครพนักงานกะดึก</div>
+      <div class="ad-roles">เชฟ 1 · คนเติมของ 1 · เด็กเสิร์ฟ 2</div>
+      <div class="ad-line">21:00–04:00 · สัญญา 7 คืน · ไม่ต้องมีประสบการณ์</div>
+      <div class="ad-pay"><span>เซ็นสัญญา รับเงินสดทันที</span><b>20,000.-</b></div>
+      <div class="ad-pay"><span>อยู่ครบ 7 คืน รับเพิ่มอีกคนละ</span><b>100,000.-</b></div>
+      <div class="ad-fine">มาลงชื่อเองที่โต๊ะหน้าร้าน</div>
+      <div class="ad-note">ห้ามมาสาย · ห้ามถามว่าลูกค้าเป็นใคร</div>
+      <div class="ad-sign">เฮียป่าน</div>
+    </div>
+    <div id="intro-foot">
+      <button id="intro-skip" type="button" hidden>ข้าม ›</button>
+      <button id="intro-go" type="button" hidden>ไปสมัครงาน</button>
+    </div>
+  </div>
+
+  <!-- Main menu -->
+  <div id="menu" class="overlay">
+    <div class="panel">
+      <h1>Seven Nights to Hell</h1>
+      <p class="sub">ร้านก๋วยเตี๋ยวเฮียป่าน · รับสมัครพนักงาน 4 อัตรา · ทำงานกะดึก 7 คืน</p>
+      <div class="row name-row"><label>ชื่อของคุณ<input id="name" maxlength="16" placeholder="นอร์ท" /></label>
+        <button id="btn-look" type="button">🪞 แต่งตัวละคร</button></div>
+      <button id="btn-solo">เล่นคนเดียว</button>
+      <button id="btn-host">สร้างห้อง (เป็นโฮสต์)</button>
+      <div class="row">
+        <input id="code" maxlength="6" placeholder="รหัสห้อง" autocapitalize="characters" />
+        <button id="btn-join">เข้าห้อง</button>
+      </div>
+      <div class="row meta-row"><button id="btn-meta" type="button">แต้มบุญ</button>
+        <label class="diff">ระดับ<select id="difficulty"></select></label></div>
+      <p id="meta-line" class="hint"></p>
+      <label class="check" id="continue-row" hidden><input type="checkbox" id="continue" checked /> <span id="continue-text">เล่นต่อจากเซฟ</span></label>
+      <label class="check"><input type="checkbox" id="ai-fill" checked /> ให้ AI เล่นแทนช่องที่ว่าง</label>
+      <label class="check"><input type="checkbox" id="possess-on" checked /> เหตุการณ์ลับระหว่างเพื่อนร่วมงาน (ปิดได้ถ้าอยากเล่น co-op ล้วน)</label>
+      <label class="check"><input type="checkbox" id="lite-gfx" /> กราฟิกเบา (ไม่โหลดโมเดล เหมาะกับมือถือรุ่นเก่า)</label>
+      <label class="check"><input type="checkbox" id="local" /> โหมดทดสอบในเครื่อง (หลายแท็บ ไม่ใช้เน็ต)</label>
+      <p id="menu-msg" class="msg"></p>
+      <p class="hint">PC: WASD เดิน · เมาส์มอง · Shift วิ่ง · Space กระโดด · C/Ctrl หมอบ (กดตอนวิ่ง = สไลด์) · F ไฟฉาย · E ใช้/หยิบ (กดค้างสำหรับงานที่ใช้เวลา) · G วางของ · 1–4 เลือกของในกระเป๋า (กดซ้ำ = ใช้/เก็บ) · Z สกิลกดใช้ · B ร้านค้ากลางวัน · R ค้างพูดคาถา / T พิมพ์คาถา · Tab คู่มือ · Q/คลิกกลาง สั่งงาน (ชี้ให้เพื่อน/AI ทำ) · V ค้างเพื่อพูด · Enter เริ่มกะ (โฮสต์)</p>
+    </div>
+  </div>
+
+  <!-- Night-7 ending: fade to white -->
+  <div id="ending" hidden>
+    <h2 id="ending-title"></h2>
+    <div id="ending-text"></div>
+    <button id="ending-close" type="button">ดูสรุปคืนสุดท้าย</button>
+  </div>
+
+  <!-- Character dresser (from the menu): body, height, skin, shirt, with a turning 3D preview -->
+  <div id="look" class="overlay" hidden>
+    <div class="panel look-panel">
+      <div class="look-view"><canvas id="look-canvas"></canvas><p id="look-note" class="hint"></p></div>
+      <div class="look-ctl">
+        <h2>แต่งตัวละคร</h2>
+        <div class="look-line"><span>เพศ</span><div class="seg" id="look-g"><button type="button" data-g="f">หญิง</button><button type="button" data-g="m">ชาย</button></div></div>
+        <div class="look-line"><span>ทรง/ชุด</span><div class="seg"><button type="button" id="look-prev" aria-label="แบบก่อนหน้า">◀</button><b id="look-v"></b><button type="button" id="look-next" aria-label="แบบถัดไป">▶</button></div></div>
+        <label class="look-line"><span>ส่วนสูง <output id="look-h-v"></output></span><input id="look-h" type="range" step="0.01" /></label>
+        <div class="look-line"><span>สีผิว</span><div class="swatches" id="look-skin"></div></div>
+        <div class="look-line"><span>สีเสื้อ</span><div class="swatches" id="look-shirt"></div></div>
+        <button id="look-done" type="button">เรียบร้อย</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- แต้มบุญ panel (from the menu) -->
+  <div id="meta" class="overlay" hidden>
+    <div class="panel meta-panel">
+      <div class="meta-head"><h2>แต้มบุญ <b id="meta-merit"></b></h2><button id="meta-close" type="button">ปิด</button></div>
+      <div id="meta-tabs"></div>
+      <div id="meta-body"></div>
+    </div>
+  </div>
+
+  <!-- HUD -->
+  <div id="hud" hidden>
+    <div id="crosshair"></div>
+    <div id="topbar">
+      <button id="btn-menu" type="button" aria-label="เมนู">☰ เมนู</button>
+      <span id="hud-role"></span>
+      <span id="hud-room"></span>
+      <span id="hud-players"></span>
+      <span id="hud-voice"></span>
+    </div>
+    <div id="vignette"></div>
+    <div id="hp"><div id="hp-fill"></div></div>
+    <div id="stamina"><div id="stamina-fill"></div></div>
+    <div id="state-msg" hidden></div>
+    <div id="hint-click">คลิกเพื่อเริ่มควบคุม</div>
+
+    <div id="status">
+      <div id="hud-clock"></div>
+      <div id="hud-rep"><span>ชื่อเสียงร้าน</span><div class="bar"><div id="hud-rep-fill"></div></div><b id="hud-rep-num"></b></div>
+      <div id="hud-money"></div>
+      <div id="hud-kitchen"></div>
+      <ul id="hud-list"></ul>
+    </div>
+    <div id="prompt" hidden><span id="prompt-key">E</span><span id="prompt-text"></span>
+      <div id="prompt-bar" hidden><div id="prompt-fill"></div></div></div>
+    <div id="prompt-secret" hidden><span class="k">X</span><span id="prompt-secret-text"></span></div>
+    <div id="whisper" hidden></div>
+    <div id="toasts"></div>
+    <div id="banner" hidden><h2 id="banner-title"></h2><p id="banner-sub"></p></div>
+    <div id="center-panel" hidden><p id="center-text"></p><button id="btn-start"></button></div>
+    <div id="buffs"></div>
+    <div id="bag"></div>
+    <div id="ticket" hidden></div>
+    <button id="skill" hidden></button>
+    <button id="btn-shop" hidden>ร้านค้า (B)</button>
+    <button id="btn-book" data-act="book">คู่มือ (Tab)</button>
+    <div id="chant" hidden>
+      <div class="shop-head"><b>ท่องคาถา</b><span id="chant-cd"></span><button id="chant-close">ปิด</button></div>
+      <ul id="chant-list"></ul>
+      <div class="chant-row"><input id="chant-text" maxlength="80" placeholder="พิมพ์บทสวด แล้วกด Enter" autocomplete="off" />
+        <button id="chant-send">ท่อง</button></div>
+      <button id="chant-speak">กดค้างแล้วพูดคาถา (R)</button>
+      <p class="hint">พูดใส่ไมค์แรงกว่าพิมพ์ ยิ่งตะโกนดังยิ่งได้ผลนาน · คูลดาวน์ 20 วินาที</p>
+    </div>
+    <div id="book" hidden>
+      <nav id="book-tabs"></nav>
+      <div id="book-spread"><div id="book-body"></div></div>
+      <div id="book-foot">
+        <button id="book-prev" aria-label="หน้าก่อน">◀</button>
+        <span id="book-page"></span>
+        <button id="book-next" aria-label="หน้าถัดไป">▶</button>
+        <button id="book-close">ปิดคู่มือ</button>
+      </div>
+    </div>
+    <div id="shop" hidden>
+      <div class="shop-head">
+        <span class="shop-lamp">🏮</span>
+        <div class="shop-title"><b>ร้านสังฆภัณฑ์ตรงข้าม</b><small>เปิดเฉพาะกลางวัน จ่ายด้วยเงินกระดาษของร้าน</small></div>
+        <span id="shop-money"></span><button id="shop-close" aria-label="ปิด">✕</button>
+      </div>
+      <nav id="shop-tabs"></nav>
+      <p id="shop-note"></p>
+      <div class="shop-body">
+        <div id="shop-goods"></div>
+        <aside><h3>กระเป๋าของคุณ</h3><ul id="shop-bag"></ul><p id="shop-dead"></p></aside>
+      </div>
+      <button id="shop-start" hidden>พร้อมแล้ว เริ่มกะ 21:00 (Enter)</button>
+    </div>
+  </div>
+
+  <!-- Sign-up sheet at the desk: who has taken which position, live -->
+  <div id="reg" hidden>
+    <div class="reg-head"><b>ใบสมัครงาน ร้านเฮียป่าน</b><button id="reg-close" type="button">ปิด</button></div>
+    <p class="reg-sub">เลือกตำแหน่งที่จะสมัคร คุยกับเพื่อนก่อนได้ เปลี่ยนใจได้จนกว่าโฮสต์จะเริ่มกะ</p>
+    <ul id="reg-list"></ul>
+    <p id="reg-foot" class="reg-sub"></p>
+  </div>
+
+  <!-- Esc / ☰ menu -->
+  <div id="pause" class="overlay" hidden>
+    <div class="pause-panel">
+      <i class="clip"></i>
+      <div class="pause-head"><b>พักเบรก</b><span id="pause-note"></span></div>
+      <div id="pause-main">
+        <button id="pause-resume" type="button" class="primary"><i>▶</i><span>กลับไปทำงานต่อ<small>Esc หรือแตะที่ว่างก็ได้</small></span></button>
+        <button id="pause-book" type="button"><i>✎</i><span>คู่มือพนักงาน<small>กฎร้าน ลูกค้า บันทึกเฮียป่าน</small></span></button>
+        <button id="pause-settings-btn" type="button"><i>⚙</i><span>ตั้งค่า<small>ความไวการมอง มุมกล้อง กราฟิก</small></span></button>
+        <button id="pause-invite-btn" type="button"><i>✉</i><span>ชวนเพื่อนเข้าห้อง<small id="pause-invite-sub"></small></span></button>
+        <button id="pause-quit" type="button" class="danger"><i>⏻</i><span>ออกจากเกม<small>กลับไปหน้าเมนู</small></span></button>
+      </div>
+      <div id="pause-settings" hidden>
+        <label>ความไวเมาส์ <output id="set-mouse-v"></output><input id="set-mouse" type="range" min="0.3" max="3" step="0.1" /></label>
+        <label>ความไวการลากมอง (จอสัมผัส) <output id="set-touch-v"></output><input id="set-touch" type="range" min="0.3" max="3" step="0.1" /></label>
+        <label>มุมกล้อง <output id="set-fov-v"></output><input id="set-fov" type="range" min="55" max="95" step="1" /></label>
+        <label>เสียงบรรยากาศ <output id="set-vol-v"></output><input id="set-vol" type="range" min="0" max="1" step="0.05" /></label>
+        <label class="check"><input id="set-invert" type="checkbox" /> กลับแกนมองขึ้นลง</label>
+        <label class="check"><input id="set-marker" type="checkbox" /> แสดงลูกศรเหนือของที่ใช้ได้</label>
+        <label class="check"><input id="set-lite" type="checkbox" /> กราฟิกเบา (มีผลตอนเข้าเกมครั้งหน้า)</label>
+        <button class="back" type="button">กลับ</button>
+      </div>
+      <div id="pause-invite" hidden>
+        <p id="invite-text"></p>
+        <div id="invite-code"></div>
+        <button id="invite-copy" type="button">คัดลอกลิงก์ชวนเพื่อน</button>
+        <button id="invite-share" type="button" hidden>แชร์…</button>
+        <p id="invite-msg" class="hint"></p>
+        <button class="back" type="button">กลับ</button>
+      </div>
+      <div id="pause-confirm" hidden>
+        <p id="quit-text"></p>
+        <button id="quit-yes" type="button" class="danger">ออกจากเกม</button>
+        <button class="back" type="button">ยังไม่ออก</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- End of night -->
+  <div id="summary" class="overlay" hidden>
+    <div class="panel">
+      <h1 id="sum-title"></h1>
+      <p id="sum-reason" class="sub"></p>
+      <table id="sum-table"></table>
+      <button id="btn-next"></button>
+      <p id="sum-wait" class="hint"></p>
+    </div>
+  </div>
+
+  <!-- Mobile controls -->
+  <div id="touch" hidden>
+    <div id="stick-zone"><div id="stick-base"><div id="stick-knob"></div></div></div>
+    <div id="look-zone"></div>
+    <div id="buttons">
+      <button data-act="jump">กระโดด</button>
+      <button data-act="crouch">หมอบ</button>
+      <button data-act="sprint">วิ่ง</button>
+      <button data-act="light">ไฟฉาย</button>
+      <button data-act="talk">พูด</button>
+      <button data-act="ping">สั่งงาน</button>
+      <button data-act="chant">คาถา</button>
+    </div>
+    <button id="touch-use" data-act="use">ใช้</button>
+    <button id="touch-drop" data-act="drop" hidden>วางของ</button>
+    <button id="touch-secret" data-act="secret" hidden>ภารกิจผี</button>
+  </div>
+
+</body>
+</html>
